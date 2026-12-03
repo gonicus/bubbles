@@ -1,6 +1,6 @@
 <img src="flatpak/de.gonicus.bubbles.svg" width="120"/>
 
-# Bubbles
+# Bubbles - lightweight microVM-backed Linux environments
 
 Bubbles provides microVM-backed Linux working environments with seamless desktop integration.
 Running as an easily installable Flatpak itself, it combines the best aspects of VMs and containers:
@@ -30,26 +30,26 @@ Running as an easily installable Flatpak itself, it combines the best aspects of
   - Includes Nix to enable version-controlled, reproducible work environments
   - If Nix is too strict, fall back on Debian's apt or install any other package manager
 
-<img src="screenshots/demo.png"/>
+<img src="screenshots/demo.png" alt="The Bubbles UI which started a GNOME terminal, seamlessly displayed within the host compositor"/>
 
 <details>
 <summary>Screenshots</summary>
 
 <p>
   Base app, before having created any bubble, but with image already downloaded:<br>
-  <img src="screenshots/01-pre-create.png"/>
+  <img src="screenshots/01-pre-create.png" alt="Base app, before having created any bubble, but with image already downloaded"/>
 </p>
 <p>
   Bubble creation prompt:<br>
-  <img src="screenshots/02-create.png"/>
+  <img src="screenshots/02-create.png" alt="Bubble creation prompt"/>
 </p>
 <p>
   Bubble settings dialog:<br>
-  <img src="screenshots/03-settings.png"/>
+  <img src="screenshots/03-settings.png" alt="Bubble settings dialog"/>
 </p>
 <p>
   Applications installed in a bubble can be exported to the host application launcher via the "Dynamic Launcher" portal, with a little Bubbles icon added in the corner:<br>
-  <img src="screenshots/04-export-app.png"/><br>
+  <img src="screenshots/04-export-app.png" alt="UI showing a list of installed applications, the GNOME Console being in the process of being exported"/><br>
   <sub>Copyright of the icons represented in the screenshot held by their respective owners: Vim (presumably held by "The Vim Project" / Bram Moolenaar) and GNOME Console (presumably held by "GNOME Design Team" / Zander Brown)</sub>
 </p>
 
@@ -207,9 +207,22 @@ Pro microVM runtimes:
 
 Pro Bubbles:
 - Works on Linux
+- Priority on Isolation
 
 Pro WSL:
 - Works on Windows
+
+</details>
+
+<details>
+<summary>Compared to Crostini (Linux on ChromeOS)...</summary>
+
+Pro Bubbles:
+- Works as Flatpak on GNU/Linux distributions
+
+Pro Crostini:
+- Works on ChromeOS, is builtin
+- Uses a larger feature set of crosvm and is its first-party consumer
 
 </details>
 
@@ -221,11 +234,11 @@ Pro WSL:
 - Wayland-only, no X11 at the guest side (in fact, somewhat possible using current sommelier, but may be buggy)
 - Everything there is an [issue](https://github.com/gonicus/bubbles/issues) open for
 
-## Using the work in...
+## Built on...
 
 - crosvm + sommelier
 - Relm4
-- rust-gtk4
+- gtk-rs
 - passt
 - distrobuilder
 - Gnome Console
