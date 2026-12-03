@@ -1,21 +1,24 @@
 <img src="flatpak/de.gonicus.bubbles.svg" width="120"/>
 
-# Bubbles - lightweight Linux working environments
+# Bubbles
+
+Bubbles provides microVM-backed Linux working environments with seamless desktop integration.
+Running as an easily installable Flatpak itself, it combines the best aspects of VMs and containers:
 
 **Quick, yet Full-featured**:
 
   - Starts an instance in just a few seconds
   - Access to a real Debian installation (GNOME Console, Vim, Nix preinstalled)
 
-**Persistent, yet Disposable**:
-
-  - Run long-living environments: Separate distinct contexts persistently, while not cluttering your host
-  - Run quick experiments: Do not break your host, break your Bubble and discard it
-
 **Integrated, yet Isolated**:
 
   - Wayland apps are managed on the host compositor and can be exported into the host application launcher; Networking is transparent
   - Using sub-sandboxing plus strong KVM isolation boundary
+
+**Persistent, yet Disposable**:
+
+  - Run long-living environments: Separate distinct contexts persistently, while not cluttering your host
+  - Run quick experiments: Do not break your host, break your Bubble and discard it
 
 **Powerful, yet Unprivileged**:
 
@@ -127,18 +130,30 @@ $ home-manager switch
 
 ## Comparisons
 
+Not claiming to have a full feature-comparison, just trying to make the differences clear:
+
 <details>
-<summary>Compared to distroboxes...</summary>
+<summary>Compared to Toolbx / Distrobox...</summary>
 
 Pro Bubbles:
 - allows straight-forward use of containers
 - provides isolation
 
-Contra Bubbles:
-- not as host-integrated as distroboxes
+Pro Toolbx / Distrobox:
+- more tightly host-integrated
 
 </details>
 
+<details>
+<summary>Compared to Qubes OS...</summary>
+
+Pro Bubbles:
+- As a Flatpak application, it can be easily installed on any modern Linux installation
+
+Pro Qubes OS:
+- As a full operating system, the whole system is designed with compartmentalization in mind
+
+</details>
 
 <details>
 <summary>Compared to devcontainers...</summary>
@@ -146,23 +161,58 @@ Contra Bubbles:
 Pro Bubbles:
 - allows straight-forward use of containers (hence also devcontainers)
 
-Contra Bubbles:
-- not part of devcontainer ecosystem
+Pro devcontainers:
+- Strong IDE integrations
 
 </details>
 
 <details>
-<summary>Compared to allround VM solutions like Gnome Boxes...</summary>
+<summary>Compared to general purpose VM solutions like virt-manager, QEMU, VirtualBox, GNOME Boxes...</summary>
 
 Pro Bubbles:
 - does not require stepping through OS installers
-- opinionated networking etc.
-- allows Wayland integration
+- out of the box working Wayland integration and networking
+- is a least-privilege flatpak itself and uses further flatpak sub-sandboxing; using Rust-written crosvm
 
-Contra Bubbles:
-- does not support traditional VM handling use cases
+Pro general purpose VM solutions:
+- Allow Windows guests as well as any Linux ISO
+- More akin to handling of real hardware
 
 </details>
+
+<details>
+<summary>Compared to Lima...</summary>
+
+Pro Bubbles:
+- Simple desktop integration
+
+Pro Lima:
+- Runs also on macOS
+
+</details>
+
+<details>
+<summary>Compared to microVM runtimes like Kata Containers or Firecracker...</summary>
+
+Pro Bubbles:
+- Focus on being a desktop application
+
+Pro microVM runtimes:
+- Focus on providing high isolation within cloud infrastructure
+
+</details>
+
+<details>
+<summary>Compared to WSL (Windows Subsystem for Linux)...</summary>
+
+Pro Bubbles:
+- Works on Linux
+
+Pro WSL:
+- Works on Windows
+
+</details>
+
 
 ## Known Limitations
 
