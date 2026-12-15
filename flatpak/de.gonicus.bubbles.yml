@@ -54,6 +54,39 @@ modules:
           - patches/passt/0000-tolerate-denied-namespaces.patch
           - patches/passt/0001-require-default-route-for-template.patch
 
+  - name: bc
+    cleanup:
+      - '*'
+    sources:
+      - type: archive
+        url: https://ftp.gnu.org/gnu/bc/bc-1.08.2.tar.lz
+        sha256: '79e31e022a84b31dd809815063d4b8ea590b409637a52c50ec9f42c2bf332711'
+
+  - name: linux
+    buildsystem: simple
+    build-options:
+      env:
+        # Provide fixed values
+        KBUILD_BUILD_USER: bubbles
+        KBUILD_BUILD_HOST: flatpak
+        KBUILD_BUILD_TIMESTAMP: 'Thu Jan 1 00:00:00 UTC 1970'
+    build-commands:
+      - make x86_64_defconfig kvm_guest.config bubbles.config mod2yesconfig
+      # Fail if any line of bubbles.config did not end up in .config as written
+      - grep -E '^(CONFIG_|# CONFIG_.* is not set)' kernel/configs/bubbles.config | while IFS= read -r l; do grep -qxF "$l" .config || { echo "not in .config: $l"; exit 1; }; done
+      - make -j$FLATPAK_BUILDER_N_JOBS
+      - install -Dm644 arch/x86/boot/bzImage /app/share/bubbles/kernel
+      - install -Dm644 COPYING /app/share/licenses/de.gonicus.bubbles/linux/COPYING
+      - install -Dm644 LICENSES/preferred/GPL-2.0 /app/share/licenses/de.gonicus.bubbles/linux/GPL-2.0
+      - install -Dm644 LICENSES/exceptions/Linux-syscall-note /app/share/licenses/de.gonicus.bubbles/linux/Linux-syscall-note
+    sources:
+      - type: archive
+        url: https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.67.tar.xz
+        sha256: '5101aecb9198c8153f6915b5f5186333b8e5f01b7f19ae465f39c14dc3a0a54c'
+      - type: file
+        path: kernel/bubbles.config
+        dest: kernel/configs
+
   - name: bubbles
     buildsystem: simple
     build-options:
