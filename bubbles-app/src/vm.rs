@@ -16,7 +16,6 @@ const GPU_VHOST_FD: i32 = 3;
 const NET_VHOST_FD: i32 = 4;
 const KVM_FD: i32 = 5;
 const DISK_FD: i32 = 6;
-const INITRD_FD: i32 = 7;
 const KERNEL_FD: i32 = 8;
 const AGENT_DISK_FD: i32 = 9;
 const CONSOLE_VHOST_FD: i32 = 10;
@@ -83,6 +82,7 @@ fn wayland_sock_path() -> PathBuf {
 // The agent is passed as a tar on a read-only disk; the unpacking and running
 // is configured via SMBIOS and kernel parameters
 const AGENT_PAYLOAD_PATH: &str = "/app/share/bubbles/agent.tar";
+const KERNEL_PATH: &str = "/app/share/bubbles/kernel";
 // Pinned clear of the slots crosvm assigns itself (00:01.0 to 00:08.0)
 // Avoid populating lower ends in order to prevent conflict with passt's hardcoded address
 const AGENT_DISK_PCI_ADDRESS: &str = "00:10.0";
@@ -148,14 +148,8 @@ pub async fn create_vm(name: String) {
     tokio::fs::create_dir_all(&vm_dir_path).await.expect("directories to be created");
     let image_base_path = get_data_dir().join("images/debian-13");
     let image_disk_path = image_base_path.join("disk.img");
-    let image_linuz_path = image_base_path.join("vmlinuz");
-    let image_initrd_path = image_base_path.join("initrd.img");
     println!("copy disk.img...");
     tokio::fs::copy(image_disk_path, vm_dir_path.join("disk.img")).await.expect("disk copy to succeed");
-    println!("copy vmlinuz...");
-    tokio::fs::copy(image_linuz_path, vm_dir_path.join("vmlinuz")).await.expect("vmlinuz copy to succeed");
-    println!("copy initrd.img...");
-    tokio::fs::copy(image_initrd_path, vm_dir_path.join("initrd.img")).await.expect("initrd copy to succeed");
 
     println!("resize disk.img...");
     let f = tokio::fs::OpenOptions::new().write(true).open(vm_dir_path.join("disk.img")).await
@@ -189,8 +183,6 @@ pub fn spawn_vm(vm_name: &str) -> (SpawnedVm, UnixStream) {
     let image_base_path = vm_dir(vm_name);
     let config = config::load_config(vm_name);
     let image_disk_path = image_base_path.join("disk.img");
-    let image_linuz_path = image_base_path.join("vmlinuz");
-    let image_initrd_path = image_base_path.join("initrd.img");
 
     let (net_backend_fd, net_frontend_fd) = vhost_user_pair();
     let net_fd_arg = format!("{}", NET_VHOST_FD);
@@ -268,8 +260,7 @@ pub fn spawn_vm(vm_name: &str) -> (SpawnedVm, UnixStream) {
 
     let kvm_fd = open_fd(Path::new("/dev/kvm"), true);
     let disk_fd = open_fd(&image_disk_path, true);
-    let initrd_fd = open_fd(&image_initrd_path, false);
-    let kernel_fd = open_fd(&image_linuz_path, false);
+    let kernel_fd = open_fd(Path::new(KERNEL_PATH), false);
     let agent_disk_fd = open_fd(Path::new(AGENT_PAYLOAD_PATH), false);
 
     // Pinning pci address to match image's enp0s7
@@ -278,7 +269,6 @@ pub fn spawn_vm(vm_name: &str) -> (SpawnedVm, UnixStream) {
     let console_socket_str = format!("console,socket=/proc/self/fd/{}", CONSOLE_VHOST_FD);
     let hypervisor_str = format!("kvm[device=/proc/self/fd/{}]", KVM_FD);
     let disk_str = format!("/proc/self/fd/{}", DISK_FD);
-    let initrd_str = format!("/proc/self/fd/{}", INITRD_FD);
     let kernel_str = format!("/proc/self/fd/{}", KERNEL_FD);
     let cpus_str = format!("num-cores={}", config.cpus);
     let ram_str = format!("{}", config.ram_mb);
@@ -311,8 +301,6 @@ pub fn spawn_vm(vm_name: &str) -> (SpawnedVm, UnixStream) {
         OsStr::new(&agent_disk_str),
         OsStr::new("--smbios"),
         OsStr::new(&smbios_str),
-        OsStr::new("--initrd"),
-        OsStr::new(&initrd_str),
         // Sandboxing implemented using flatpak sandboxing instead
         OsStr::new("--disable-sandbox"),
         OsStr::new("--vhost-user"),
@@ -325,6 +313,8 @@ pub fn spawn_vm(vm_name: &str) -> (SpawnedVm, UnixStream) {
         OsStr::new("type=stdout,hardware=serial,num=1,console,stdin"),
         OsStr::new("-p"),
         OsStr::new("root=/dev/vda2"),
+        OsStr::new("-p"),
+        OsStr::new("rootwait=10"),
         OsStr::new("-p"),
         OsStr::new(&hostname_param),
         OsStr::new("-p"),
@@ -349,7 +339,6 @@ pub fn spawn_vm(vm_name: &str) -> (SpawnedVm, UnixStream) {
             (net_frontend_fd, NET_VHOST_FD),
             (kvm_fd, KVM_FD),
             (disk_fd, DISK_FD),
-            (initrd_fd, INITRD_FD),
             (kernel_fd, KERNEL_FD),
             (agent_disk_fd, AGENT_DISK_FD),
             (console_frontend_fd, CONSOLE_VHOST_FD),
