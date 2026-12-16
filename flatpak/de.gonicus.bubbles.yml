@@ -69,9 +69,8 @@ modules:
         KBUILD_BUILD_HOST: flatpak
         KBUILD_BUILD_TIMESTAMP: 'Thu Jan 1 00:00:00 UTC 1970'
     build-commands:
-      - make x86_64_defconfig kvm_guest.config bubbles.config mod2yesconfig
-      # Fail if any line of bubbles.config did not end up in .config as written
-      - grep -E '^(CONFIG_|# CONFIG_.* is not set)' kernel/configs/bubbles.config | while IFS= read -r l; do grep -qxF "$l" .config || { echo "not in .config: $l"; exit 1; }; done
+      - make x86_64_defconfig kvm_guest.config hardening.config bubbles.config
+      - python3 check-config.py kernel/configs/bubbles.config .config
       - make -j$FLATPAK_BUILDER_N_JOBS
       - install -Dm644 arch/x86/boot/bzImage /app/share/bubbles/kernel
       - install -Dm644 COPYING /app/share/licenses/de.gonicus.bubbles/linux/COPYING
@@ -84,6 +83,8 @@ modules:
       - type: file
         path: kernel/bubbles.config
         dest: kernel/configs
+      - type: file
+        path: kernel/check-config.py
 
   - name: bubbles
     buildsystem: simple
