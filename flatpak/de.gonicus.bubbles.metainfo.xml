@@ -76,6 +76,14 @@
     <control>pointing</control>
   </supports>
   <releases>
+    <release version="1.5.1" date="2026-12-16">
+      <description>
+        <p>Release description</p>
+        <ul>
+          <li>Fix GH action build</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.0" date="2026-12-15">
       <description>
         <p>Release description</p>
